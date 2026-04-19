@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario 5 Años - Objetivos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            padding: 2rem;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 0.5rem;
+            color: #000;
+        }
+        
+        .header-controls {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .header-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        .header-toggle:hover {
+            background: #f9f9f9;
+        }
+        
+        .toggle-icon {
+            display: inline-block;
+            transition: transform 0.2s ease;
+            font-size: 18px;
+        }
+        
+        .toggle-icon.open {
+            transform: rotate(180deg);
+        }
+        
+        .header-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            padding-bottom: 0;
+        }
+        
+        .header-content.open {
+            max-height: 800px;
+            padding-bottom: 1.5rem;
+        }
+        
+        .edit-field {
+            margin-bottom: 1rem;
+        }
+        
+        .edit-field label {
+            display: block;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 0.3rem;
+            font-weight: 500;
+        }
+        
+        .edit-field input {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        .edit-field input:focus {
+            outline: none;
+            border-color: #0066cc;
+            box-shadow: 0 0 0 2px rgba(0,102,204,0.1);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        button {
+            padding: 0.6rem 1.2rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        button:hover {
+            background: #f5f5f5;
+            border-color: #999;
+        }
+        
+        button.primary {
+            background: #0066cc;
+            color: white;
+            border-color: #0066cc;
+        }
+        
+        button.primary:hover {
+            background: #0052a3;
+        }
+        
+        button.danger {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+        
+        button.danger:hover {
+            background: #c82333;
+        }
+        
+        .calendar-section {
+            margin-bottom: 3rem;
+        }
+        
+        .year-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #000;
+        }
+        
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(12px, 1fr));
+            gap: 3px;
+            padding: 1rem;
+            background: #fafafa;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .day {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+            background: white;
+            border: 1px solid #ccc;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            position: relative;
+        }
+        
+        .day:hover {
+            transform: scale(1.15);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        .day.marked {
+            background: #000;
+            border-color: #000;
+        }
+        
+        .day.completed {
+            background: #0066cc;
+            border-color: #0066cc;
+        }
+        
+        .day.goal {
+            background: #28a745;
+            border-color: #28a745;
+            width: 16px;
+            height: 16px;
+            border-width: 2px;
+        }
+        
+        .day.milestone {
+            width: 16px;
+            height: 16px;
+            background: #28a745;
+            border-color: #28a745;
+            border-width: 2px;
+        }
+        
+        .day.milestone.marked {
+            background: #000;
+            border-color: #000;
+        }
+        
+        .day.milestone.completed {
+            background: #0066cc;
+            border-color: #0066cc;
+        }
+        
+        .legend {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2rem;
+            padding: 1rem;
+            background: #f9f9f9;
+            border-radius: 6px;
+            font-size: 13px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .legend-square {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+            border: 1px solid #ccc;
+            background: white;
+        }
+        
+        .legend-square.marked {
+            background: #000;
+            border-color: #000;
+        }
+        
+        .legend-square.completed {
+            background: #0066cc;
+            border-color: #0066cc;
+        }
+        
+        .legend-square.goal {
+            width: 16px;
+            height: 16px;
+            background: #28a745;
+            border-color: #28a745;
+            border-width: 2px;
+        }
+        
+        .legend-square.milestone {
+            width: 16px;
+            height: 16px;
+            background: #28a745;
+            border-color: #28a745;
+            border-width: 2px;
+        }
+        
+        .instructions {
+            background: #e7f3ff;
+            border: 1px solid #b3d9ff;
+            border-radius: 4px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            font-size: 13px;
+            color: #004085;
+        }
+        
+        .footer {
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e0e0e0;
+            text-align: center;
+        }
+        
+        .copy-link-btn {
+            padding: 0.5rem 0.8rem;
+            border: 0.5px solid #ddd;
+            border-radius: 4px;
+            background: #f9f9f9;
+            cursor: pointer;
+            font-size: 12px;
+            color: #666;
+            transition: all 0.2s;
+        }
+        
+        .copy-link-btn:hover {
+            background: #f0f0f0;
+            border-color: #999;
+        }
+        
+        .copy-link-btn.copied {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-color: #2e7d32;
+        }
+        
+        .header-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0;
+            cursor: pointer;
+            user-select: none;
+            gap: 1rem;
+        }
+        
+        .header-toggle h1 {
+            margin: 0;
+            flex: 1;
+        }
+        
+        .header-toggle:hover {
+            opacity: 0.8;
+        }
+        
+        .toggle-icon {
+            display: inline-block;
+            transition: transform 0.3s ease;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        
+        .toggle-icon.open {
+            transform: rotate(180deg);
+        }
+        
+        .header-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            padding: 0;
+        }
+        
+        .header-content.open {
+            max-height: 1000px;
+            padding-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-controls">
+            <div class="header-toggle" id="headerToggle">
+                <h1 id="mainTitle">Calendario 5 Años - Mis Objetivos</h1>
+                <span class="toggle-icon" id="toggleIcon">▼</span>
+            </div>
+            
+            <div class="header-content" id="headerContent">
+                <div class="instructions">
+                    <strong>Cómo usar:</strong>
+                    Haz clic en un cuadradito para marcarlo (negro). Vuelve a hacer clic para completarlo (azul). Edita los títulos abajo y guarda los cambios.
+                </div>
+                
+                <div class="edit-field">
+                    <label>Título principal:</label>
+                    <input type="text" id="titleInput" value="Calendario 5 Años - Mis Objetivos">
+                </div>
+                
+                <div class="edit-field">
+                    <label>Objetivo Año 1:</label>
+                    <input type="text" id="year1titleInput" value="Objetivo Año 1">
+                </div>
+                
+                <div class="edit-field">
+                    <label>Objetivo Año 2:</label>
+                    <input type="text" id="year2titleInput" value="Objetivo Año 2">
+                </div>
+                
+                <div class="edit-field">
+                    <label>Objetivo Año 3:</label>
+                    <input type="text" id="year3titleInput" value="Objetivo Año 3">
+                </div>
+                
+                <div class="edit-field">
+                    <label>Objetivo Año 4:</label>
+                    <input type="text" id="year4titleInput" value="Objetivo Año 4">
+                </div>
+                
+                <div class="edit-field">
+                    <label>Objetivo Año 5:</label>
+                    <input type="text" id="year5titleInput" value="Objetivo Año 5">
+                </div>
+                
+                <div class="button-group">
+                    <button class="primary" onclick="saveChanges()">✓ Guardar cambios</button>
+                    <button onclick="resetAll()">Limpiar todo</button>
+                    <button class="danger" onclick="resetMarks()">Resetear marcas</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- AÑO 1 -->
+        <div class="calendar-section">
+            <div class="year-title" id="year1Title">Año 1 (365 días) — Objetivo Año 1</div>
+            <div class="days-grid" id="year1"></div>
+        </div>
+        
+        <!-- AÑO 2 -->
+        <div class="calendar-section">
+            <div class="year-title" id="year2Title">Año 2 (365 días) — Objetivo Año 2</div>
+            <div class="days-grid" id="year2"></div>
+        </div>
+        
+        <!-- AÑO 3 -->
+        <div class="calendar-section">
+            <div class="calendar-section">
+            <div class="year-title" id="year3Title">Año 3 (365 días) — Objetivo Año 3</div>
+            <div class="days-grid" id="year3"></div>
+        </div>
+        
+        <!-- AÑO 4 -->
+        <div class="calendar-section">
+            <div class="year-title" id="year4Title">Año 4 (365 días) — Objetivo Año 4</div>
+            <div class="days-grid" id="year4"></div>
+        </div>
+        
+        <!-- AÑO 5 -->
+        <div class="calendar-section">
+            <div class="year-title" id="year5Title">Año 5 (365 días) — Objetivo Año 5</div>
+            <div class="days-grid" id="year5"></div>
+        </div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-square"></div>
+                <span>Sin marcar</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-square marked"></div>
+                <span>Día trabajado (1 clic)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-square completed"></div>
+                <span>Día completado (2 clics)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-square goal"></div>
+                <span>Tu objetivo (3 clics)</span>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid #e0e0e0;">
+            <button id="copyLinkBtn" onclick="copyLink()" style="background: transparent; border: none; color: #999; font-size: 12px; padding: 0.4rem 0.8rem; cursor: pointer;">
+                📋 Copiar link
+            </button>
+        </div>
+        
+        <script>
+            function copyLink() {
+                const link = window.location.href;
+                navigator.clipboard.writeText(link).then(() => {
+                    const btn = document.getElementById('copyLinkBtn');
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '✓ Copiado!';
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                    }, 2000);
+                }).catch(err => {
+                    alert('Link: ' + link);
+                });
+            }
+        </script>
+        
+        <div class="footer">
+            <button class="copy-link-btn" id="copyLinkBtn" onclick="copyShareLink()">📋 Copiar link para compartir</button>
+        </div>
+        
+        <div style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #e0e0e0; text-align: center;">
+            <p style="font-size: 12px; color: #999; margin-bottom: 0.8rem;">
+                Para compartir este calendario:
+            </p>
+            <button id="shareButton" style="background: transparent; border: 0.5px solid #ccc; color: #666; font-size: 12px; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer; transition: all 0.2s;">
+                📋 Copiar instrucciones para compartir
+            </button>
+            <div id="shareMessage" style="display: none; margin-top: 0.8rem; padding: 0.8rem; background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 4px; font-size: 12px; color: #2e7d32;">
+                ✓ Instrucciones copiadas al portapapeles
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const STORAGE_KEY = 'calendario_marks';
+        const TITLE_STORAGE = 'calendario_title';
+        const YEAR1_STORAGE = 'calendario_year1';
+        const YEAR2_STORAGE = 'calendario_year2';
+        const YEAR3_STORAGE = 'calendario_year3';
+        const YEAR4_STORAGE = 'calendario_year4';
+        const YEAR5_STORAGE = 'calendario_year5';
+        
+        // Estados de cada día: 0 = blanco, 1 = negro, 2 = azul
+        let dayStates = {};
+        
+        function initCalendar() {
+            loadFromStorage();
+            createYearGrid('year1', 1, false);
+            createYearGrid('year2', 2, true);
+            createYearGrid('year3', 3, false);
+            createYearGrid('year4', 4, true);
+            createYearGrid('year5', 5, false);
+            loadTitles();
+        }
+        
+        function createYearGrid(yearId, yearNum, isObjectiveYear) {
+            const container = document.getElementById(yearId);
+            container.innerHTML = '';
+            const days = 365;
+            
+            for (let i = 1; i <= days; i++) {
+                const uniqueId = `y${yearNum}d${i}`;
+                const day = document.createElement('div');
+                day.className = 'day';
+                day.id = uniqueId;
+                
+                // Marcar si es día del objetivo
+                if (isObjectiveYear && i === days) {
+                    day.classList.add('milestone');
+                    day.title = `Año ${yearNum} - Día ${i} (OBJETIVO)`;
+                } else {
+                    day.title = `Año ${yearNum} - Día ${i}`;
+                }
+                
+                // Aplicar estado guardado
+                const state = dayStates[uniqueId] || 0;
+                if (state === 1) day.classList.add('marked');
+                if (state === 2) day.classList.add('completed');
+                if (state === 3) day.classList.add('goal');
+                
+                day.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleDay(uniqueId);
+                });
+                
+                container.appendChild(day);
+            }
+        }
+        
+        function toggleDay(uniqueId) {
+            const day = document.getElementById(uniqueId);
+            let currentState = dayStates[uniqueId] || 0;
+            
+            // Ciclo: blanco (0) → negro (1) → azul (2) → verde (3) → blanco (0)
+            let nextState = (currentState + 1) % 4;
+            dayStates[uniqueId] = nextState;
+            
+            // Actualizar clases
+            day.classList.remove('marked', 'completed', 'goal');
+            if (nextState === 1) day.classList.add('marked');
+            if (nextState === 2) day.classList.add('completed');
+            if (nextState === 3) day.classList.add('goal');
+            
+            saveToStorage();
+        }
+        
+        function saveToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(dayStates));
+        }
+        
+        function loadFromStorage() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                dayStates = JSON.parse(stored);
+            }
+        }
+        
+        function saveTitles() {
+            const title = document.getElementById('titleInput').value;
+            const year1 = document.getElementById('year1titleInput').value;
+            const year2 = document.getElementById('year2titleInput').value;
+            const year3 = document.getElementById('year3titleInput').value;
+            const year4 = document.getElementById('year4titleInput').value;
+            const year5 = document.getElementById('year5titleInput').value;
+            
+            localStorage.setItem(TITLE_STORAGE, title);
+            localStorage.setItem(YEAR1_STORAGE, year1);
+            localStorage.setItem(YEAR2_STORAGE, year2);
+            localStorage.setItem(YEAR3_STORAGE, year3);
+            localStorage.setItem(YEAR4_STORAGE, year4);
+            localStorage.setItem(YEAR5_STORAGE, year5);
+        }
+        
+        function loadTitles() {
+            const title = localStorage.getItem(TITLE_STORAGE);
+            const year1 = localStorage.getItem(YEAR1_STORAGE);
+            const year2 = localStorage.getItem(YEAR2_STORAGE);
+            const year3 = localStorage.getItem(YEAR3_STORAGE);
+            const year4 = localStorage.getItem(YEAR4_STORAGE);
+            const year5 = localStorage.getItem(YEAR5_STORAGE);
+            
+            if (title) {
+                document.getElementById('mainTitle').textContent = title;
+                document.getElementById('titleInput').value = title;
+            }
+            
+            if (year1) {
+                document.getElementById('year1titleInput').value = year1;
+                document.getElementById('year1Title').textContent = `Año 1 (365 días) — ${year1}`;
+            }
+            
+            if (year2) {
+                document.getElementById('year2titleInput').value = year2;
+                document.getElementById('year2Title').textContent = `Año 2 (365 días) — ${year2}`;
+            }
+            
+            if (year3) {
+                document.getElementById('year3titleInput').value = year3;
+                document.getElementById('year3Title').textContent = `Año 3 (365 días) — ${year3}`;
+            }
+            
+            if (year4) {
+                document.getElementById('year4titleInput').value = year4;
+                document.getElementById('year4Title').textContent = `Año 4 (365 días) — ${year4}`;
+            }
+            
+            if (year5) {
+                document.getElementById('year5titleInput').value = year5;
+                document.getElementById('year5Title').textContent = `Año 5 (365 días) — ${year5}`;
+            }
+        }
+        
+        function saveChanges() {
+            saveTitles();
+            document.getElementById('mainTitle').textContent = document.getElementById('titleInput').value;
+            document.getElementById('year1Title').textContent = `Año 1 (365 días) — ${document.getElementById('year1titleInput').value}`;
+            document.getElementById('year2Title').textContent = `Año 2 (365 días) — ${document.getElementById('year2titleInput').value}`;
+            document.getElementById('year3Title').textContent = `Año 3 (365 días) — ${document.getElementById('year3titleInput').value}`;
+            document.getElementById('year4Title').textContent = `Año 4 (365 días) — ${document.getElementById('year4titleInput').value}`;
+            document.getElementById('year5Title').textContent = `Año 5 (365 días) — ${document.getElementById('year5titleInput').value}`;
+            alert('✓ Cambios guardados correctamente');
+        }
+        
+        function resetMarks() {
+            if (confirm('¿Estás seguro de que quieres resetear todas las marcas?')) {
+                dayStates = {};
+                localStorage.removeItem(STORAGE_KEY);
+                initCalendar();
+            }
+        }
+        
+        function resetAll() {
+            if (confirm('¿Estás seguro de que quieres resetear TODO? (marcas y títulos)')) {
+                dayStates = {};
+                localStorage.clear();
+                location.reload();
+            }
+        }
+        
+        // Inicializar
+        initCalendar();
+        
+        // Toggle del header
+        document.getElementById('headerToggle').addEventListener('click', function() {
+            const headerContent = document.getElementById('headerContent');
+            const toggleIcon = document.getElementById('toggleIcon');
+            
+            headerContent.classList.toggle('open');
+            toggleIcon.classList.toggle('open');
+        });
+        
+        function copyShareLink() {
+            // Link a rawgithubusercontent para servir el archivo HTML
+            const shareLink = 'https://seuz.github.io/calendario-objetivos/';
+            
+            navigator.clipboard.writeText(shareLink).then(() => {
+                const btn = document.getElementById('copyLinkBtn');
+                btn.textContent = '✓ Link copiado';
+                btn.classList.add('copied');
+                
+                setTimeout(() => {
+                    btn.textContent = '📋 Copiar link para compartir';
+                    btn.classList.remove('copied');
+                }, 2000);
+            }).catch(() => {
+                alert('Link: ' + shareLink);
+            });
+        }
+        
+        // Botón para copiar instrucciones de compartir
+        document.getElementById('shareButton').addEventListener('click', function() {
+            const shareText = `📅 CALENDARIO 5 AÑOS - MIS OBJETIVOS
+
+Para abrir este calendario desde cualquier dispositivo:
+
+1. OPCIÓN A - Enlace en línea (sin descargar):
+   - Ve a: https://app.netlify.com/drop
+   - Arrastra y suelta el archivo "calendario_5anos_objetivos.html"
+   - Copia el link que te genere y comparte
+
+2. OPCIÓN B - Descargar:
+   - Guarda el archivo en tu ordenador
+   - Abre el archivo desde tu navegador (cualquiera sirve)
+   - El archivo guarda todo localmente, sin necesidad de internet
+
+3. OPCIÓN C - Compartir en Google Drive:
+   - Sube el archivo a Google Drive
+   - Dale clic derecho > Abrir con > Chrome
+   - Copia el link y comparte`;
+            
+            navigator.clipboard.writeText(shareText).then(() => {
+                const button = document.getElementById('shareButton');
+                const message = document.getElementById('shareMessage');
+                
+                button.style.display = 'none';
+                message.style.display = 'block';
+                
+                setTimeout(() => {
+                    button.style.display = 'block';
+                    message.style.display = 'none';
+                }, 3000);
+            }).catch(err => {
+                alert('No se pudo copiar. Intenta de nuevo.');
+            });
+        });
+    </script>
+</body>
+</html>
